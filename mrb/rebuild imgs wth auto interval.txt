@@ -1,0 +1,2 @@
+var myn = 0;
+var y = setInterval(function(){var suc = document.querySelectorAll("img")[myn].getAttribute("src"); document.querySelectorAll("img")[myn].removeAttribute("src"); document.querySelectorAll("img")[myn].setAttribute("src", suc); myn +=1; if(myn == document.querySelectorAll("img").length){clearInterval(y); console.log('done');}}, 700);
