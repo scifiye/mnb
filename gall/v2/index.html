@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Cards with Filtering</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+	.card-container{
+		margin-bottom:25px;
+		
+		
+	}
+        .card {
+            margin-bottom: 20px;
+            height: 100%;
+        }
+        .card-img-top {
+            width: 100%;
+            height: 360px;
+            object-fit: cover;
+			display:none;
+        }
+        .tab-content {
+            max-height: 200px;
+            overflow-y: auto;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE and Edge */
+        }
+        .tab-content::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+        .nav-tabs .nav-link {
+            cursor: pointer;
+            font-size: 0.85rem; /* Slightly smaller font for better fit */
+            padding: 0.5rem 0.75rem; /* Adjusted padding */
+        }
+        .filter-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .hidden-card {
+            display: none;
+        }
+        /* Ensure tabs are always horizontal and don't wrap */
+        .nav-tabs {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .nav-tabs .nav-item {
+            flex-shrink: 0;
+        }
+        .exclusive-checkbox {
+            margin-top: 10px;
+        }
+		body {
+  background: #090f17;
+  color: #454545; font-size:15px;
+}
+a:hover,
+a:focus {
+  text-decoration: none;
+  color: #d93333;
+}
+		
+    </style>
+</head>
+<body>
+    <div class="container py-4">
+        <h1 class="text-center mb-4">Dynamic Cards</h1>
+        
+        <div class="filter-section mb-4">
+            <div class="row">
+                <div class="col-md-4">
+                    <label for="categoryFilter" class="form-label">Filter by Category:</label>
+                    <select id="categoryFilter" class="form-select" multiple>
+                        <!-- Categories will be populated by JavaScript -->
+                    </select>
+                    <small class="text-muted">Hold Ctrl/Cmd to select multiple</small>
+                </div>
+                <div class="col-md-4">
+                    <label for="ratingFilter" class="form-label">Filter by Rating:</label>
+                    <select id="ratingFilter" class="form-select">
+                        <option value="0">All Ratings</option>
+                        <option value="1">★☆☆☆☆☆☆☆☆ (1+)</option>
+                        <option value="2">★★☆☆☆☆☆☆☆ (2+)</option>
+                        <option value="3">★★★☆☆☆☆☆☆ (3+)</option>
+                        <option value="4">★★★★☆☆☆☆☆ (4+)</option>
+                        <option value="5">★★★★★☆☆☆☆ (5+)</option>
+                        <option value="6">★★★★★★☆☆☆ (6+)</option>
+                        <option value="7">★★★★★★★☆☆ (7+)</option>
+                        <option value="8">★★★★★★★★☆ (8+)</option>
+                        <option value="9">★★★★★★★★★ (9)</option>
+                    </select>
+                    <div class="form-check exclusive-checkbox">
+                        <input class="form-check-input" type="checkbox" id="exclusiveRating">
+                        <label class="form-check-label" for="exclusiveRating">
+                            Exact rating only
+                        </label>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label for="sortBy" class="form-label">Sort By:</label>
+                    <select id="sortBy" class="form-select">
+                        <option value="name-asc">Name (A-Z)</option>
+                        <option value="name-desc">Name (Z-A)</option>
+                        <option value="rating-asc">Rating (Low to High)</option>
+                        <option value="rating-desc">Rating (High to Low)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div id="cardsContainer" class="row">
+            <!-- Cards will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+     <script src="..\links.js"></script>
+    <script>
+        // Data variables
+       const categories = "epoy,epo,ece,ara,cel,nw,ye,onf,mot,strm,tease,braz,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z,2007";
+        const names = [
+						['rahafmohammed', 'epoy epo ara onf r', 1],
+						['Mira nouri', 'ara onf', 1],
+						['barbienjd_', 'epo ara onf b', 1],
+						['amina warda', 'ara onf', 1],
+						['khadija alyafei OR didiyafei OR thedevildidi', 'epoy epo ye onf d t k', 1],
+						['Elina Sansd', 'cel', 1],
+						['Vitoria Lima', 'cel', 1],
+						['Meyzi Black', 'cel', 1],
+						['ruth lee', 'cel onf', 4],
+						['pengaliprincess', 'onf', 4],
+						['Zara Dar OR mariam hadid', 'onf z m', 4],
+						['christina khalil', 'epo ara onf c', 1],
+						['roxiesin OR roxiesinner', 'epo ara onf r', 1],
+						["mih ninfetinha", "nw braz", 2],
+						["basmah OR eccr23", "ara onf b e", 2],
+						["Neiva Mara", "onf", 2],
+						['asiaaahxo', 'epo ara onf', 1],
+						['dainty wilder', 'epo onf', 3],
+						['peachescheeks', 'epo onf', 1],
+						['melkhalifa', 'ara onf nw', 1],
+						['inas elashiry', 'ara onf nw', 1],
+						['yasmine eve', 'ara onf nw', 1],
+						['rita faez', 'ara onf nw', 4],
+						['kittyxkum', 'onf nw', 1],
+						['amira brie', 'ara onf nw', 1],
+						['jameliz', 'ara onf nw', 4],
+						['milakittenx', 'ara onf nw', 1],
+						['noemy love', 'epo ara onf', 1],
+						['arabamira', 'epo ara onf', 1],
+						['urarabgf', 'epo ara onf', 1],
+						['raina rae', 'epo epoy', 1],
+						['gia derza', 'epoy g', 4],
+						['eliza ibarra', 'epo epoy', 1],
+						['veronica leal', 'epo epoy v', 7],
+						['modelgg20 OR model_gg', 'epo ara onf m', 1],
+						['sasha paige', 'epo s', 6],
+						['sasha pearl', 'epo epoy ara onf', 3],
+						['alinaangel OR arabicalinaangel', 'epo epoy ara onf a', 5],
+						['sexmeat', 'epo ara onf', 5],
+						['toria lorraine OR ssheistoriaa', 'onf tease t', 5],
+						['harmony wonder', 'epo epoy', 4],
+						['abella danger', 'epo', 4],
+						['vina sky', 'epo epoy', 3],
+						['adult film avn', 'epo', 1],
+						['nicole murkovski', 'epo epoy n', 8],
+						['khali noire', 'epo epoy k', 6],
+						['anastasia knight', 'epo epoy', 5],
+						['sofia smith', 'epo epoy s', 7],
+						['goldie baby', 'epo epoy', 3],
+						['kendal woods', 'epo epoy', 3],
+						['tina kay', 'epo epoy', 3],
+						['leo ahsoka', 'epo epoy', 3],
+						['emily sky', 'epo epoy', 3],
+						['asian_sexdoll', 'epo onf', 1],
+						['lola fae', 'epo epoy', 4],
+						['alicia williams', 'epo epoy', 4],
+						['jillkassidyy', 'epo epoy onf', 2],
+						['ana cleopatra', 'epo epoy', 3],
+						['lenis diamond', 'epo epoy', 3],
+						['vale cortez', 'epo epoy', 3],
+						['mandy muse', 'epo epoy', 3],
+						['dulce miller', 'epo epoy', 3],
+						['belinda pink', 'epo epoy b', 5],
+						['olivia westsun', 'epo epoy', 3],
+						['nicoluva', 'epo epoy', 3],
+						['anna de ville', 'epo epoy', 3],
+						['jane wilde', 'epo epoy j', 3],
+						['jillian janson', 'epo epoy', 3],
+						['rebecca volpetti', 'epo epoy r', 4],
+						['sweetkiarita666', 'epo epoy onf s', 3],
+						['telari love', 'epo nw', 1],
+						['adriana chechik', 'epo nw', 1],
+						['kate kuray', 'epo nw', 1],
+						['mandy may', 'epo nw', 1],
+						['nicole aria', 'epo nw n', 1],
+						['kholee sr 24', 'nw', 1],
+						['yessica bunny', 'nw', 1],
+						['eva tender', 'nw', 1],
+						['caroline forbes OR carolina guerrero', 'nw', 1],
+						['emma anturin', 'nw epoy', 5],
+						['karen oliver', 'nw epoy', 5],
+						['nikki knight', 'nw epoy', 5],
+						['hannah hayek', 'nw', 5],
+						['anais hayek', 'nw', 1],
+						['nuria millan', 'nw', 1],
+						['rousse black OR rouse black', 'nw', 1],
+						['gina garson', 'nw', 1],
+						['eva generosi', 'nw', 6],
+						['emma rosie', 'nw', 6],
+						['Katherin Moore', 'nw', 6],
+						['molly little', 'nw m', 6],
+						['lilith liber', 'nw l', 6],
+						['alice atwood', 'nw', 6],
+						['mia niqab', 'nw ara onf m', 6],
+						['aishah sofey', 'nw ara onf a', 6],
+						['zahia_slave OR bradaassad', 'nw ara z b', 6],
+						['belle delphine', 'epoy cel onf', 6],
+						['viola weber', 'epoy cel', 6],
+						['nataly gold', 'epoy cel', 6],
+						['isabella bell', 'epoy cel', 6],
+						["sofa weber", 'epoy cel', 6],
+						["kerry terry", 'epoy cel', 6],
+						["gianna dior", 'epoy cel', 6],
+						["smuzililpussy", 'epoy cel onf s', 6],
+						["madicollinsxo", 'epoy cel onf', 6],
+						["purple bitch", 'epoy cel onf', 6],
+						["mia bandini", 'epoy cel onf', 6],
+						["emarrb", 'epoy onf tease e', 1],
+						["Mikaela Lafuente", 'epoy onf tease m', 6],
+						["tea mint OR teamint onlyfans", 'onf', 6],
+						["monika fox", 'onf', 6],
+						["liza kovalenko", 'onf', 6],
+						["thorri", 'onf t', 6],
+						["anari exe", 'onf', 6],
+						["emily ratajkowski", 'mot', 6],
+						["backdoorgf", 'epoy onf', 6],
+						["anal jesse", 'epo cel', 6],
+						["ellie skyes", 'epo onf', 4],
+						["celine cinnamon", 'epo onf ara c', 4],
+						["anya krey", 'epo cel', 6],
+						["ocelotl99 OR odyssey", 'epoy onf', 6],
+						["badgrljade", 'epoy onf b', 6],
+						["dalilaahzahara", 'epoy onf ara d', 6],
+						["shrooms q", 'epoy onf s', 6],
+						["sofi coquita", 'epoy onf', 6],
+						["taylor zahn", 'epoy onf', 6],
+						["emily pink", 'epoy', 6],
+						["izah ventura", 'epoy', 6],
+						["mae olsen", 'epoy', 6],
+						["amy quinn", 'epoy', 6],
+						["mia river", 'epoy m', 6],
+						["little chloe", 'epoy l', 6],
+						["vicky demon", 'epoy', 6],
+						["puertoricanlexy", 'onf p', 6],
+						["Iamsamy", 'onf ara i', 7],
+						["Jamie Young", 'cel', 6],
+						["Lexi Lore", 'cel', 6],
+						["Trinity St Clair", 'cel', 6],
+						["Alena Kosheleva OR alena.kosheleva.940", 'onf tease', 8],
+						["Secretlittle", 'onf', 6],
+						["Layla Marlene", 'onf', 6],
+						["Mila Sobolov", 'cel', 4],
+						["Polly Petrova", 'cel', 4],
+						["Aisha Alma", "onf ara a", 2],
+						["kinsley alyse wyatt", "onf", 2],
+						["Farrah Abraham", "onf ara f", 2],
+						["Fareeha Bakir", "ara f", 2],
+						["mackenzie jones", "ara onf", 2],
+						["Aziliahadid", "ara onf a", 2],
+						["TriciaFox", "onf", 2],
+						["Stickyandwet69", "tease", 4],
+						["ButtercuppClovers", "onf", 2],
+						["saya karim", "ara onf s", 2],
+						["yasmin ituassu", "ara onf y", 2],
+						["zara yazmin", "ara onf z", 2],
+						["zara jordan", "ara onf z", 2],
+						["Clea Gaultier", "cel", 2],
+						["Veronica perasso", "onf epoy v", 6],
+						["melimtx", "nw", 2],
+						["Stacy Bloom", "nw", 2],
+						["mimiiyous", "ara onf", 2],
+						["Lily Phillips", "onf", 2],
+						["Xlina", "onf", 2],
+						["Camila Elle", "onf", 2],
+						["Katrina Zaiceva", "onf", 2],
+						["Anngiepao", "onf", 4],
+						["baby.maryam", "onf ara b", 2],
+						["lilah anne", "onf ara l", 2],
+						["amirahadara", "onf ara a", 2],
+						["naomi swann", "onf", 4],
+						["lillypilly", "onf l", 2],
+						["madisonmoores", "onf", 2],
+						["sahar baby", "onf ara s", 2],
+						["littleeve's store", "onf ara l", 2],
+						["huda69010", "onf ara h", 2],
+						["arab huda", "onf ara a", 2],
+						["arabiczena", "onf ara a", 2],
+						["ecchikitten", "onf", 2],
+						["irisxjase69", "onf", 2],
+						["mysweetapple", "onf", 2],
+						["nikanikaa", "onf", 2],
+						["dayosex69", "onf", 2],
+						["miss alice", "onf", 2],
+						["anna ralphs", "onf", 2],
+						["kokobeannnz", "onf", 2],
+						["lara.diabla", "onf", 2],
+						["lola heart", "epo", 2],
+						["fereloso", "epo", 2],
+						["kelly jane caron", "onf", 2],
+						["mia cheers", "ece", 2],
+						["q6xnn", "onf ara q", 2],
+						["swedishkiller", "onf s", 2],
+						["lilijunex", "onf", 5],
+						["keeks3005", "onf", 2],
+						["cartercameron", "onf", 2],
+						["katilingus", "onf k", 2],
+						["anakatana", "onf", 3],
+						["baddslayer", "onf", 2],
+						["harlee reed", "onf", 2],
+						["silk shadows", "onf s", 2],
+						["lexi rae", "onf", 2],
+						["kelsie s", "ece", 2],
+						["nymph candy", "onf", 2],
+						["rose winters", "ece", 2],
+						["tali dova", "ece", 2],
+						["princess chelsea", "ece p", 2],
+						["clair satine", "onf c", 2],
+						["aria sloane", "onf a", 2],
+						["antonia mackenzie", "onf a", 2],
+						["couple of perverts", "onf c", 4],
+						["jazmen jafar", "onf ara j", 2],
+						["denia pettessen", "onf malusMom d", 2],
+						["leila onyx", "onf ara l", 2],
+						["katherinne rodriguez", "onf k", 2],
+						["tinyarab", "onf ara t", 2],
+						["soogsx", "onf s", 2],
+						["andreza prats OR misssweetteen", "onf a m", 2],
+						["realsybil", "onf r", 2],
+						["serenity cox", "onf s", 2],
+						["sofie skye", "onf s", 2],
+						["Mia callista", "onf ara ece m Mia khalifa", 5],
+						["Mia khalifa OR Mia callista", "onf ara ece m", 5],
+						["Ariana Oliveira", "onf a", 2],
+						["Venus Vixen", "onf v", 2],
+						["Aria Khan", "onf ara a", 2],
+						["Freya Kennedy", "onf f", 2],
+						["misharylien","ye ara m",1],
+						["miss vikki", "ece braz m", 2],
+						["baby lexi", "ece braz b", 2],
+						["ellie nova 2", "ece braz e", 2],
+						["musa nana", "onf m", 2],
+						["stayin negative", "onf s", 2],
+						["arabayla", "onf ara a", 2],
+						["antoniosuleiman", "onf ara a", 2],
+						["mia walker", "ece braz 2007 m", 2],
+						["gissell fontana", "braz ece 2007 g", 2],
+						["baby lexi", "braz ece 2007 b", 2],
+						["kendra coey", "ece 2007 k", 2],
+						["miawade", "onf m", 2],
+						["pollyreed", "onf p", 2],
+						["nehayourprincess", "ara onf n", 2],
+						["eveline angel", "ece 2007 e", 2],
+						["sweet lina", "ece 2007 s", 2],
+						["syakhalifah", "onf ara s", 2],
+						["fatimakhalil", "onf ara f", 2],
+						["lily gottfried", "onf 2007 l", 2],
+						["lili siora OR tinyxstar", "onf 2007 l", 2],
+						["samianayaka38", "ara ece s", 2],
+						["jasmineof69", "ara ece j", 2],
+						["anha bellissima", "ara ece turk a", 2],
+						["candie luciani", "ece c", 2],
+						["mell blanco", "braz ece m", 2],
+						["alicia trece", "ece a", 2],
+						["fetishfoxes", "onf ece f", 2],
+						["reina rae", "ece r", 2],
+						["ayumi", "onf ece a", 2],
+						["armani hadi", "onf ara a", 2],
+						["habibti salma", "onf ara mly h", 2],
+						["ahornypaki", "onf ara pki a", 2],
+						["jasminx", "onf ara pki j", 2],
+						["destinationkat", "onf d", 2],
+						["breiny zoe", "ece b", 2],
+						["zoe breiny", "ece z", 2],
+						["mary jane auryn", "onf ece m", 2],
+						["saracore", "onf ara s", 2],
+						["lilabbyy", "onf l", 2],
+						["alizagrant", "onf a", 2],
+						["mia evelyn OR flattight ", "onf m f", 2],
+						["xenadreamx", "onf x", 2],
+						["alison lil baby", "onf ece a", 2],
+						["assil stripchat webcam cam", "ara strm a", 7],
+						["yana kucheryava", "tease twrk y", 2],
+						["obsuzhdayemaya", "tease twrk o", 2],
+						["anastasia brokelyn", "ece a", 2],
+						["angel del rey", "ece a", 2],
+						["alina foxxx", "ece a", 2],
+						["alyssa bounty", "ece a", 2],
+						["polly pons", "ece p", 2],
+						["silvia soprano", "ece s", 2],
+						["scarlett lust", "ece s", 2],
+						["katty west", "ece k", 4],
+						["anita teen", "ece a", 2],
+						["baby kitten", "ece b", 2],
+						["barbiee.v1 OR cristal penelope reyes", "onf ece strm b", 2],
+						["jamieyoungtv", "onf ece strm j", 2],
+						["geile liza", "onf ece strm g", 2],
+						["nali marie OR badlittlebabe", "onf n b", 4],
+						["mashayang", "onf strm m", 2],
+						["lana kane", "onf strm l", 2],
+						["mia reeves ", "onf strm m", 2],
+						["lara diabla", "onf strm l", 2],
+						["evelin", "onf strm", 2],
+						["kitana young", "onf strm k", 2],
+						["hala alsabah", "onf ece ara h", 2],
+						["noordabs", "onf ece ara n", 2],
+						["camilla araujo", "onf ece c", 2],
+						["karoline toys", "onf strm k", 2],
+						["sandralyd", "onf ece s", 2],
+						["twerkmodel", "onf t", 7],
+						["kati3kat", "onf ece strm k", 7],
+						["raven simpson", "onf twtr r", 2],
+						["lilmerryrose13", "onf ece ara l", 2],
+						["seltinsweety", "onf s", 2],
+						["lily labeau", "onf ece l", 2],
+						["sno marie ", "onf ece s", 2],
+						["sophie.xdt", "onf ece s", 2],
+						["karinalin", "ece k", 2],
+						["Danika Mori", "onf epo d", 8],
+						["Tweetney", "onf epo t", 8],
+						["ittybittyk1tty", "onf epo i", 8],
+						["kitty25", "onf epo k", 6],
+						["ahanureed", "onf epo a", 6],
+						['eden ivy','epo epoy',4]
+						];
+        
+        // Function to extract domain from URL (kept for reference, not used for link text anymore)
+        function getDomainFromUrl(url) {
+            // Remove protocol and path
+            let domain = url.replace(/^(https?:\/\/)?(www\.)?/, '');
+            // Remove everything after the first slash or query parameter
+            domain = domain.split('/')[0];
+            domain = domain.split('?')[0];
+            return domain;
+        }
+        
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            populateCategoryFilter();
+            renderAllCards();
+            
+            // Add event listeners for filtering
+            document.getElementById('categoryFilter').addEventListener('change', handleCategoryFilterChange);
+            document.getElementById('ratingFilter').addEventListener('change', applyFilters);
+            document.getElementById('exclusiveRating').addEventListener('change', applyFilters);
+            document.getElementById('sortBy').addEventListener('change', applyFilters);
+        });
+        
+        // Handle category filter change (for "All" option)
+        function handleCategoryFilterChange() {
+            const categoryFilter = document.getElementById('categoryFilter');
+            const selectedOptions = Array.from(categoryFilter.selectedOptions);
+            
+            // Check if "All" option is selected
+            const allOptionSelected = selectedOptions.some(option => option.value === 'all');
+            
+            if (allOptionSelected) {
+                // Clear all other selections
+                Array.from(categoryFilter.options).forEach(option => {
+                    option.selected = option.value === 'all';
+                });
+            }
+            
+            applyFilters();
+        }
+        
+        // Populate the category filter dropdown
+        function populateCategoryFilter() {
+            const categoryFilter = document.getElementById('categoryFilter');
+            
+            // Add "All" option first
+            const allOption = document.createElement('option');
+            allOption.value = 'all';
+            allOption.textContent = 'All Categories';
+            categoryFilter.appendChild(allOption);
+            
+            // Add separator
+            const separator = document.createElement('option');
+            separator.disabled = true;
+            separator.textContent = '──────────';
+            categoryFilter.appendChild(separator);
+            
+            // Add individual categories
+            const categoryArray = categories.split(',');
+            categoryArray.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                categoryFilter.appendChild(option);
+            });
+        }
+        
+        // Process name for URL replacement - INTERNATIONAL CHARACTER SUPPORT
+        function processName(name, replacementChar) {
+            // Replace all non-character based instances (including symbols, punctuation, etc.)
+            // but preserve letters from all languages worldwide and numbers
+            // Using Unicode property escapes to match all letters (\p{L}) and numbers (\p{N})
+            // and combining marks (\p{M}) for accented characters
+            return name.replace(/[^\p{L}\p{N}\p{M}]/gu, replacementChar);
+        }
+        
+        // Generate links for a tab - UPDATED to use custom link text
+        function generateLinks(name, linksArray, tabId) {
+            let html = '';
+            
+            linksArray.forEach(link => {
+                const [urlTemplate, replacementChar, linkText] = link;
+                const processedName = processName(name, replacementChar);
+                const finalUrl = urlTemplate.replace('$putnamehere$', processedName).replace('$putnamehere', processedName);
+                
+                html += `
+                    <div class="mb-2">
+                        <a href="${finalUrl}" class="btn btn-outline-primary btn-sm w-100 text-start" target="_blank">
+                            ${linkText}
+                        </a>
+                    </div>
+                `;
+            });
+            
+            return html;
+        }
+        
+        // Create all cards initially (hidden by default)
+        function renderAllCards() {
+            const cardsContainer = document.getElementById('cardsContainer');
+            cardsContainer.innerHTML = '';
+            
+            // Sort the names array based on default sort
+            const sortedNames = [...names].sort((a, b) => {
+                const [nameA, , ratingA] = a;
+                const [nameB, , ratingB] = b;
+                return nameA.localeCompare(nameB);
+            });
+            
+            // Create cards for each item
+            sortedNames.forEach((item, index) => {
+                const [name, itemCategories, rating] = item;
+                
+                const card = document.createElement('div');
+                // Responsive column classes:
+                // - col-xl-3 for 4 cards on extra large screens (≥1200px)
+                // - col-md-6 for 2 cards on medium screens (≥768px)
+                // - col-12 for 1 card on small screens (<768px)
+                card.className = 'col-xl-3 col-md-6 col-6 card-container';
+                card.dataset.categories = itemCategories;
+                card.dataset.rating = rating;
+                card.innerHTML = `
+                    <div class="card">
+                        <img src="https://placehold.co/480x360?text=${name}" class="card-img-top" alt="${name}">
+                        <div class="card-body">
+                            <h5 class="card-title">${name}</h5>
+                            
+                            <ul class="nav nav-tabs" id="cardTabs${index}" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="img-tab-${index}" data-bs-toggle="tab" data-bs-target="#img-${index}" type="button" role="tab">IMG</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="vid-tab-${index}" data-bs-toggle="tab" data-bs-target="#vid-${index}" type="button" role="tab">VID</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="srch-tab-${index}" data-bs-toggle="tab" data-bs-target="#srch-${index}" type="button" role="tab">SRCH</button>
+                                </li>
+                            </ul>
+                            
+                            <div class="tab-content p-3 border border-top-0 rounded-bottom">
+                                <div class="tab-pane fade show active" id="img-${index}" role="tabpanel">
+                                    <!-- IMG links will be populated here -->
+                                </div>
+                                <div class="tab-pane fade" id="vid-${index}" role="tabpanel">
+                                    <!-- VID links will be populated here -->
+                                </div>
+                                <div class="tab-pane fade" id="srch-${index}" role="tabpanel">
+                                    <!-- SRCH links will be populated here -->
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <strong>Categories:</strong> ${itemCategories.split(' ').join(', ')}
+                            </div>
+                            <div class="mt-2">
+                                <strong>Rating:</strong> ${'★'.repeat(rating)}${'☆'.repeat(9 - rating)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                cardsContainer.appendChild(card);
+                
+                // Populate the tabs with links
+                const imgTab = card.querySelector(`#img-${index}`);
+                const vidTab = card.querySelector(`#vid-${index}`);
+                const srchTab = card.querySelector(`#srch-${index}`);
+                
+                imgTab.innerHTML = generateLinks(name, links, `img-${index}`);
+                vidTab.innerHTML = generateLinks(name, links2, `vid-${index}`);
+                srchTab.innerHTML = generateLinks(name, links3, `srch-${index}`);
+            });
+            
+            // Apply initial filters
+            applyFilters();
+        }
+        
+        // Apply filters to the cards
+        function applyFilters() {
+            // Get selected categories
+            const categoryFilter = document.getElementById('categoryFilter');
+            const selectedCategories = Array.from(categoryFilter.selectedOptions)
+                .map(option => option.value)
+                .filter(value => value !== 'all'); // Exclude "all" option from filtering
+            
+            // Get selected minimum rating
+            const minRating = parseInt(document.getElementById('ratingFilter').value);
+            
+            // Check if exclusive rating filter is enabled
+            const exclusiveRating = document.getElementById('exclusiveRating').checked;
+            
+            // Get sort option
+            const sortBy = document.getElementById('sortBy').value;
+            
+            // Get all card containers
+            const cardContainers = document.querySelectorAll('.card-container');
+            
+            // First, show/hide cards based on filters
+            cardContainers.forEach(container => {
+                const cardCategories = container.dataset.categories.split(' ');
+                const cardRating = parseInt(container.dataset.rating);
+                
+                // Check category filter
+                const categoryMatch = selectedCategories.length === 0 || 
+                                     selectedCategories.some(cat => cardCategories.includes(cat));
+                
+                // Check rating filter
+                let ratingMatch;
+                if (minRating === 0) {
+                    ratingMatch = true; // Show all ratings when "All Ratings" is selected
+                } else if (exclusiveRating) {
+                    ratingMatch = cardRating === minRating; // Exact match only
+                } else {
+                    ratingMatch = cardRating >= minRating; // Minimum rating or higher
+                }
+                
+                // Show or hide based on both filters
+                if (categoryMatch && ratingMatch) {
+                    container.classList.remove('hidden-card');
+                } else {
+                    container.classList.add('hidden-card');
+                }
+            });
+            
+            // Then, sort the visible cards
+            sortVisibleCards(sortBy);
+        }
+        
+        // Sort the visible cards
+        function sortVisibleCards(sortBy) {
+            const cardsContainer = document.getElementById('cardsContainer');
+            const cardContainers = Array.from(document.querySelectorAll('.card-container:not(.hidden-card)'));
+            
+            // Sort the visible cards
+            cardContainers.sort((a, b) => {
+                const nameA = a.querySelector('.card-title').textContent;
+                const nameB = b.querySelector('.card-title').textContent;
+                const ratingA = parseInt(a.dataset.rating);
+                const ratingB = parseInt(b.dataset.rating);
+                
+                switch (sortBy) {
+                    case 'name-asc':
+                        return nameA.localeCompare(nameB);
+                    case 'name-desc':
+                        return nameB.localeCompare(nameA);
+                    case 'rating-asc':
+                        return ratingA - ratingB;
+                    case 'rating-desc':
+                        return ratingB - ratingA;
+                    default:
+                        return 0;
+                }
+            });
+            
+            // Re-append the sorted cards
+            cardContainers.forEach(card => {
+                cardsContainer.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
