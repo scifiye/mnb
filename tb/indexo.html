@@ -1,0 +1,168 @@
+<html lang="en">
+<head>
+<META HTTP-EQUIV="Pragma" CONTENT="no-cache">
+<META HTTP-EQUIV="Expires" CONTENT="-1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+<title>Dssad</title>
+<!-- <link rel="stylesheet" href="datatables.css"> -->
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.0.1/css/bootstrap.min.css"/>
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/bs5/jq-3.3.1/dt-1.10.25/b-1.7.1/b-html5-1.7.1/r-2.2.9/sp-1.3.0/datatables.min.css"/>
+<link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/uikit/3.0.2/css/uikit.min.css"/>
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.25/css/dataTables.uikit.min.css"/>
+ 
+
+<style>
+body{
+padding: 10px;
+
+}
+tbody tr td{
+padding: 9px 0px !important;
+border-top: 0.5px #717171 dashed;
+}
+.inpt{
+display: flex;
+width: 100%;
+margin-top:5px;
+margin-bottom:5px;
+
+
+}
+.inp{
+width: 50%;
+display: flex;
+
+}
+.inp2{
+width: 50%;
+display: flex;
+
+
+}
+</style>
+</head>
+<body>
+<div class="inpt">
+<input type="text" class="inp" value="" ondblclick="this.value = this.getAttribute('old-value');">
+<input type="text" class="inp2" value="" onclick="this.select(); document.execCommand('copy');">
+</div>
+<div class="tbl">
+<table id="example" class="display uk-table uk-table-hover uk-table-striped" style="width:100%">
+        <thead>
+            <tr>
+                <th>Name</th>
+            </tr>
+        </thead>
+        <tfoot>
+            <tr>
+                <th>Name</th>
+            
+            </tr>
+        </tfoot>
+    </table>
+</div>
+<!-- <script src="jquery-3.3.1.js"></script> -->
+<!-- <script src="datatables.js"></script> -->
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.0.1/js/bootstrap.bundle.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/v/bs5/jq-3.3.1/dt-1.10.25/b-1.7.1/b-html5-1.7.1/r-2.2.9/sp-1.3.0/datatables.min.js"></script>
+<script type="text/javascript" src="https://code.jquery.com/jquery-3.5.1.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.min.js"></script>
+<script type="text/javascript" src="https://cdn.datatables.net/1.10.25/js/dataTables.uikit.min.js"></script>
+<script>
+var lt = '<a href="htttps://instagram.com/maya">maya</a>';
+$(document).ready(function() {
+    $('#example').DataTable( {
+        "ajax": './arrays.txt'
+    } );
+	setTimeout(function(){
+	document.querySelector('#example_info').setAttribute('onclick', 'sets()');
+	document.querySelector('#example_length select').setAttribute('onclick', 'sets()');
+	document.querySelector('#example_filter input').setAttribute('onblur', 'sets()');
+	document.querySelector('#example_filter input').setAttribute('onclick', 'this.select()');
+	document.querySelector('#example_filter input').click();
+	document.querySelectorAll('li a').forEach(function(e){e.setAttribute('onclick', 'sets()')});
+	document.documentElement.addEventListener('focus', fcs());
+	sets();
+	$(window).focus(function() {
+	document.querySelector('#example_filter input').value = '';
+    document.querySelector('#example_filter input').click();
+});
+
+	}, 2000);
+	
+	
+	 $(".inp").change(function(){
+ var nwextr;
+ nwextr = document.querySelector(".inp").value.replace(/(.+\/)(.+)([\#\?\%\&]+)?(.+)?/gi, '$2').replace(/\//g, '');
+ if(document.querySelector(".inp").value.includes('\@')){
+ nwextr = document.querySelector(".inp").value.replace(/(.+\/)(\@.+)([\#\?\%?\&?]+)(.+)?/gi, '$2');
+ }
+    document.querySelector(".inp2").value = nwextr;
+	document.querySelector(".inp").setAttribute('old-value', nwextr);
+	
+	
+	document.querySelector(".inp2").select();
+document.execCommand('copy');
+
+
+document.querySelector('#example_filter input').value = nwextr;
+document.querySelector(".inp").value = '';
+  });
+	
+	
+} );
+</script>
+<script>
+function s(e){
+var clrd, wb, w, r;
+clrd = e.innerText;
+wb = ["https://justpaste.it/redirect/nwexch2/https://instagram.com/", "https://tiktok.com/"];
+if(e.innerText.charAt(0) == '@'){
+r = wb[1];
+}else{
+r = wb[0];
+}
+if(clrd.includes('\?')){
+clrd = clrd.replace(/(.+)(\?.+)/g, '$1');
+}
+if(clrd.includes('\#') ){
+clrd = clrd.replace(/(.+)(\#.+)/g, '$1');
+}
+w =  r + clrd;
+window.open(w);
+document.querySelector('#example_filter input').click();
+};
+
+function sets(){
+document.querySelectorAll('td').forEach(function(e){
+
+	if(e.getAttribute('data-alrdy') !== null){
+	console.log('a');
+	return;
+	console.log('b');
+	}else{
+	
+	e.setAttribute('data-alrdy', 'true');
+	e.setAttribute('onclick', "this.style.background = '#1ecebe'; s(this);");
+	}
+	});
+
+
+}
+//function pst(){
+//document.querySelectorAll('tbody tr td').forEach(function(e){var os, ns; if(e.getAttribute('style') !== null){os = e.getAttribute('style');}; ns = os +  'padding: 7px 0px;';e.setAttribute('style', );});
+//}
+
+function fcs(){
+document.querySelector('#example_filter input').click();
+};
+
+//$(document).ready(function() {
+//  
+//} );
+</script>
+</body>
+</html>
+
